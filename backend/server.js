@@ -119,6 +119,58 @@ if (req.url.startsWith('/tasks/') && req.method === 'PUT') {
       await pool.query(sql,[title, description || null, is_completed, taskId]);
       res.writeHead(200, { 'Content-Type': 'application/json'});
         res.end(JSON.stringify({ status: 'success', data:null}));
-    } catch(error){}
-  })
+    } catch(error){
+      res.writeHead(500, { 'Content-Type': 'application/json'});
+      res.end(JSON.stringify({ status: 'error', menssage: 'error en mysql:'+ error.menssage}));
+    }
+  });
+  return;
 }
+
+//ruta 4: Eliminar tarea (DELTE/tasks/:id)
+if (req.url.startsWith('/tasks/') && req.method === 'DELETE') {
+  const urlParts = req.url.split('/');
+  const taskId = parseInt(urlParts[2]);
+
+  let body = '';
+  req.on('data', chunk => {body += chunk.toString();});
+
+  req.on('end', async () => {
+    try{
+      const {author} = JSON.parse(body);
+
+      const [rows] = await pool.query('sELECT author FROM tasks WHERE id = ?', [taskId]);
+
+      if (rows.length === 0){
+        res.writeHead(404, { 'Content-Type': 'application/json'});
+        res.end(JSON.stringify({ status: 'error', message: 'La tarea no existe' }));
+        return;
+      } 
+
+      const task = rows[0];
+
+      if (task.author !== author){
+        res.writeHead(403, { 'Content-Type': 'application/json'});
+        res.end(JSON.stringify({ status: 'error', message: `No autorizado. La tarea es de ${task.author}` }));
+        return;
+      }
+
+      await pool.query('DELETE FROM tasks WHERE id = ?', [taskId]);
+      res.writeHead(200, { 'Content-Type': 'application/json'});
+      res.end(JSON.stringify({ status: 'success', data: null }));
+    } catch (error) {
+      res.writeHead(500, { 'Content-Type': 'application/json'});
+      res.end(JSON.stringify({ status: 'error', message: 'Error en MySQL: ' + error.message }));
+    }
+  });
+  return;
+}
+
+//404 - ruta no encontrada
+res.writeHead(404, { 'Content-Type': 'application/json'});
+res.end(JSON.stringify({ status: 'error', message: 'Ruta no encontrada' }));
+
+const PORT = 3000;
+server.listen(PORT, () => {
+  console.log(`Servidor vanilla con MYSQL real corriendo en http://localhost:${PORT}`);
+});
