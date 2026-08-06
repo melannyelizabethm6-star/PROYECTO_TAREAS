@@ -1,18 +1,18 @@
-//1. CONFIGURACION GLOBAL (Apunta a tu servidor nativo)
-const API_URL = 'http://localhost:3000/task';
+// 1. CONFIGURACIÓN GLOBAL (Apunta a la URL nativa de nuestro servidor)
+const API_URL = 'http://localhost:3000/tasks';
 
-//intentamos leer si ya existe un nombre guardado en el disco del navegador
+// Sistema de sesión simulada (guarda y persiste el nombre del "autor" para el navegador)
 let AUTHOR = localStorage.getItem('todo_author_session');
 
-//2.Captura centralizada de elementos dom
+// 2. CAPTURA CONSTANTES DEL ELEMENTOS DEL DOM
 const currentUserText = document.getElementById('currentUser');
+const tasksContainer = document.getElementById('tasksContainer');
 const logoutBtn = document.getElementById('logoutBtn');
 const taskForm = document.getElementById('taskForm');
 const taskTitle = document.getElementById('taskTitle');
 const taskDescription = document.getElementById('taskDescription');
-const taskContainer = document.getElementById('tasksConrainer');
 
-//2.1 SELECTORES DE MODALES PERSONALIZADOS
+// 2.1) ELEMENTOS DE MODALS PERSONALIZADOS
 const customModal = document.getElementById('customModal');
 const modalTitle = document.getElementById('modalTitle');
 const modalMessage = document.getElementById('modalMessage');
@@ -23,69 +23,69 @@ const loginModal = document.getElementById('loginModal');
 const loginForm = document.getElementById('loginForm');
 const loginInput = document.getElementById('loginInput');
 
-//2.2 CONTROLADOR ASÍNCRONO DEL MODAL DE NOTIFICACIONES
-function openCustomModal(title, message, isConfirm = false ,onConfirmCallback = null) {
-    modalTitle.textContent = title;
-    modalMessage.textContent = message;
+// 2.2) CONTROLADOR GENÉRICO DE MODAL DE NOTIFICACIONES
+function openCustomModal(title, message, isConfirm = false, onConfirmCallback = null) {
+  modalTitle.textContent = title;
+  modalMessage.textContent = message;
 
-    modalCancelBtn.style.display = isConfirm ? 'block' : 'none';
-    customModal.classList.add('active');
+  modalCancelBtn.style.display = isConfirm ? 'block' : 'none';
+  customModal.classList.add('active');
 
-    const nuevoConfirmBtn = modalConfirmBtn.cloneNode(true);
-    const nuevoCancelBtn = modalCancelBtn.cloneNode(true);
-    modalConfirmBtn.parentNode.replaceChild(nuevoConfirmBtn, modalConfirmBtn);
-    modalCancelBtn.parentNode.removeChild(nuevoCancelBtn, modalCancelBtn);
+  const nuevoConfirmBtn = modalConfirmBtn.cloneNode(true);
+  const nuevoCancelBtn = modalCancelBtn.cloneNode(true);
+  modalConfirmBtn.parentNode.replaceChild(nuevoConfirmBtn, modalConfirmBtn);
+  modalCancelBtn.parentNode.replaceChild(nuevoCancelBtn, modalCancelBtn);
 
-    nuevoConfirmBtn.addEventListener('click',() =>{
-        customModal.classList.remove('active');
-        if (onConfirmCallback) onConfirmCallback();
-    });
+  nuevoConfirmBtn.addEventListener('click', () => {
+    customModal.classList.remove('active');
+    if (onConfirmCallback) onConfirmCallback();
+  });
 
-    nuevoCancelBtn.addEventListener('click', () => {
-        customModal.classList.remove('active');
-    });
+  nuevoCancelBtn.addEventListener('click', () => {
+    customModal.classList.remove('active');
+  });
 }
 
-//3. GUARDIA DE AUTENTICACION (manipulación de modales de flujo)
-function checkAuth(){
-    if (!AUTHOR){
-        loginModal.classList.remove('active');
-    }else{
-        loginModal.classList.remove('active');
-        currentUserText.textContent = AUTHOR;
-        fetchTasks();// Cargamos las tareas solo si ya esta identificado
-    }
+// 3. GUARDIA DE AUTENTICACIÓN (Manipulación de Flujo)
+function checkAuth() {
+  if (!AUTHOR) {
+    loginModal.classList.add('active');
+  } else {
+    loginModal.classList.remove('active');
+    currentUserText.textContent = AUTHOR;
+    fetchTasks(); // Cargamos las tareas solo si ya está identificado
+  }
 }
 
-//3.1 ESCUCHADOR PARA EL FORMULARIO INTERNO DEL MODAL LOGIN
-loginForm.addEventListener('submit',(e) =>{
-    e.preventDefault();
-    const name = loginInput.ariaValueMax.trim();
+// 3.1) ESCUCHADOR PARA EL FORMULARIO INTERNO DEL MODAL LOGIN
+loginForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = loginInput.value.trim();
 
-    if (name && name.length >= 2) {
-        AUTHOR = name;
-        localStorage.setItem('todo_session', AUTHOR);
-        loginModal.classList.remove('active');
-        currentUserText.textContent = AUTHOR;
-        fetchTasks();
-    }else{
-        openCustomModal('Validación','Por favor ingresa un nombre válido (minimo 2 caracteres).', false);
-    }
+  if (name && name.length >= 2) {
+    AUTHOR = name;
+    localStorage.setItem('todo_author_session', AUTHOR);
+    loginModal.classList.remove('active');
+    currentUserText.textContent = AUTHOR;
+    fetchTasks();
+  } else {
+    openCustomModal('Validación', 'Por favor ingresa un nombre válido (mínimo 2 caracteres).', false);
+  }
 });
 
-//4.LEER TAREAS DESDE MYSQL (GET)
-async function fetchTasks(){
-    try{
-        const response = await fetch(API_URL);
-        const json = await response.json();
+// 4. LEER TAREAS DESDE MYSQL (GET)
+async function fetchTasks() {
+  try {
+    const response = await fetch (API_URL);
+    const json = await response.json();
 
-        if (json.status === 'success' && json.data.tasks){
-            renderTasks(json.data.tasks);
-        }
-    }catch (error) {
-    console.error('Error de red:', error);
-    taskContainer.inertHTML = `<p class="error"> No se pudo conectar con el servidor nativo.</p>`;
+    if (json.status === 'success' && json.data.tasks) {
+      renderTasks(json.data.tasks);
     }
+  } catch (error) {
+    console.error('Error de red', error);
+    tasksContainer.innerHTML = `<p class="error">No se pudo conectar con el servidor nativo.</p>`;
+  }
 }
 
 // 5. PINTAR LAS TARJETAS DINÁMICAMENTE
