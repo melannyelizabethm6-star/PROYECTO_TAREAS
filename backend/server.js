@@ -160,7 +160,7 @@ if (req.url.startsWith('/tasks/') && req.method === 'DELETE') {
       res.end(JSON.stringify({ status: 'success', data: null }));
     } catch (error) {
       res.writeHead(500, { 'Content-Type': 'application/json'});
-      res.end(JSON.stringify({ status: 'error', message: 'Error en MySQL: ' + error.message }));
+      res.end(JSON.stringify({ status: 'error', message: 'Fallo al eliminar la DB' + error.message }));
     }
   });
   return;
@@ -168,7 +168,7 @@ if (req.url.startsWith('/tasks/') && req.method === 'DELETE') {
 
 //404 - ruta no encontrada
 res.writeHead(404, { 'Content-Type': 'application/json'});
-res.end(JSON.stringify({ status: 'error', message: 'Ruta no encontrada' }));
+res.end(JSON.stringify({ status: 'error', message: 'Endpoint no encontrado' }));
 
 const PORT = 3000;
 server.listen(PORT, () => {
