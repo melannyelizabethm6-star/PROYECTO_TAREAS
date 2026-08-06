@@ -1,6 +1,6 @@
 //1. Importamos los modulos necesarios
-const http = require ('http')
-const { hostname } = require('os')
+const http = require ('http');
+const mysql = require('mysql2/promise');
 //Importamos la version nativa de promesas del driver para poder usar async/await de forma limpia
 
 //2. CONFIGURACION DE LA CONEXION A MYSQL
@@ -75,11 +75,11 @@ const server = http.createServer(async(req,res) => {
             is_completed: 0
           };
 
-          res.writeHead(201, {'Content-Type': 'application/json'});
-          res.end(JSON.stringify({status: 'success', data:{ task:newTask } }));
+          res.writeHead(201, { 'Content-Type': 'application/json'});
+          res.end(JSON.stringify({ status: 'success', data:{ task: newTask } }));
           }catch (error) {
             res.writeHead(500, {'Content-Type': 'application/json'});
-            res.end(JSON.stringify({ status: 'error', menssage: 'Fallo al insertar:'+ error.message}));
+            res.end(JSON.stringify({ status: 'error', menssage: 'Fallo al insertar: '+ error.message}));
           }
         });
         return;
@@ -94,9 +94,9 @@ if (req.url.startsWith('/tasks/') && req.method === 'PUT') {
   const taskId = parseInt(urlParts[2]);
 
   let body = '';
-  req.on('data', chunk => {body += chunk.toString();});
+  req.on('data', chunk => { body += chunk.toString(); });
 
-  req.on('end' ,async () => {
+  req.on('end', async () => {
     try{
       const {title, description, is_completed, author} = JSON.parse(body);
 
